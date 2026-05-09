@@ -3,7 +3,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ApiClient {
   final Dio dio = Dio(
-    BaseOptions(baseUrl: dotenv.env['API_URL'] ?? "http://localhost:8080/ponto"),
+    BaseOptions(
+      baseUrl: dotenv.env['BACKEND_URL'] ?? "http://localhost:8182/ponto/api/",
+    ),
   );
 
   void setAuth(String token, {String? companyId}) {
