@@ -30,6 +30,16 @@ class _EmployeePageState extends ConsumerState<EmployeePage> {
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser?.admin != 'S') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Navigator.pushReplacementNamed(context, "/dashboard");
+        }
+      });
+      return const SizedBox.shrink();
+    }
+
     ref.listen(currentCompanyProvider, (prev, next) {
       if (prev?.id != next?.id) {
         ref.read(employeeProvider.notifier).fetch();

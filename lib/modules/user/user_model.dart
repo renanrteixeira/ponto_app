@@ -23,9 +23,19 @@ class User {
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       username: json['username'] ?? json['email'] ?? '',
-      admin: json['admin']?.toString() ?? 'N',
+      admin: _parseAdmin(json['admin']),
       status: json['status']?.toString() ?? 'A',
     );
+  }
+
+  static String _parseAdmin(dynamic value) {
+    if (value is bool) return value ? 'S' : 'N';
+    if (value is String) {
+      if (value == 'true') return 'S';
+      if (value == 'false') return 'N';
+      return value;
+    }
+    return 'N';
   }
 
   Map<String, dynamic> toJson() {

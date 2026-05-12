@@ -12,6 +12,7 @@ import '../hour/hour_provider.dart';
 import '../company/company_provider.dart';
 import '../auth/auth_controller.dart';
 import '../employees/employee_model.dart';
+import '../typedate/typedate_provider.dart';
 
 class IndividualReportPage extends ConsumerStatefulWidget {
   const IndividualReportPage({super.key});
@@ -225,9 +226,26 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
     );
   }
 
+  int _parseTimeToMinutes(String time) {
+    final parts = time.split(':').map((p) => int.tryParse(p) ?? 0).toList();
+    if (parts.isEmpty) return 0;
+    return parts[0] * 60 + (parts.length > 1 ? parts[1] : 0);
+  }
+
+  String _formatMinutesDouble(double totalMinutes) {
+    final isNegative = totalMinutes < 0;
+    final absoluteMinutes = totalMinutes.abs();
+    final hours = absoluteMinutes ~/ 60;
+    final minutes = absoluteMinutes % 60;
+    final formatted =
+        '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
+    return isNegative ? '-$formatted' : formatted;
+  }
+
   Widget _buildDocument() {
     final hours = ref.read(hourProvider).value ?? [];
     final companies = ref.read(companyProvider).value ?? [];
+    final typeDates = ref.read(typeDateProvider).value ?? [];
     final companyName = companies.isNotEmpty
         ? companies.first.name
         : "Empresa Fictícia LTDA";
@@ -244,9 +262,12 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
       return a.enterMorning.compareTo(b.enterMorning);
     });
 
+    final tdMap = {for (final td in typeDates) td.id: td};
     final fmtDate = DateFormat('dd/MM/yyyy');
     final rows = <DataRow>[];
     var totalMinutes = 0;
+    var totalTypeDateMinutes = 0;
+    var totalWorkedMinutes = 0.0;
 
     for (final hour in empHours) {
       final signedBalanceMinutes = _balanceMinutesForTotal(
@@ -254,6 +275,11 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
         hour.isNegative,
       );
       totalMinutes += signedBalanceMinutes;
+
+      final td = hour.typeDate ?? tdMap[hour.typeDateId];
+      totalTypeDateMinutes += _parseTimeToMinutes(td?.time ?? '00:00:00');
+      totalWorkedMinutes += hour.workedHours * 60;
+
       rows.add(
         DataRow(
           cells: [
@@ -270,6 +296,8 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
       );
     }
     final grandTotal = _formatTotalBalance(totalMinutes);
+    final typeDateTotal = _formatTotalBalance(totalTypeDateMinutes);
+    final workedTotal = _formatMinutesDouble(totalWorkedMinutes);
 
     return Padding(
       padding: const EdgeInsets.all(32.0),
@@ -282,14 +310,18 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
               ElevatedButton.icon(
                 icon: const Icon(Icons.picture_as_pdf),
                 label: const Text("PDF"),
-                onPressed: () => _exportPdf(companyName, rows, grandTotal),
+                onPressed: () => _exportPdf(
+                  companyName, rows, grandTotal, typeDateTotal, workedTotal,
+                ),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
                 icon: const Icon(Icons.print),
                 label: const Text("Imprimir"),
-                onPressed: () =>
-                    _exportPdf(companyName, rows, grandTotal, printDoc: true),
+                onPressed: () => _exportPdf(
+                  companyName, rows, grandTotal, typeDateTotal, workedTotal,
+                  printDoc: true,
+                ),
               ),
             ],
           ),
@@ -333,7 +365,15 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
           Align(
             alignment: Alignment.centerRight,
             child: Text(
-              "Total do Mês: $grandTotal",
+              "Total do Mês: $grandTotal    Carga Horária: $typeDateTotal",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              "Total de Horas Trabalhadas: ${workedTotal}h",
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -355,7 +395,9 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
   Future<void> _exportPdf(
     String companyName,
     List<DataRow> rows,
-    String grandTotal, {
+    String grandTotal,
+    String typeDateTotal,
+    String workedTotal, {
     bool printDoc = false,
   }) async {
     final pdf = pw.Document();
@@ -405,7 +447,18 @@ class _IndividualReportPageState extends ConsumerState<IndividualReportPage> {
             pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                'Total do Mes: $grandTotal',
+                'Total do Mes: $grandTotal    Carga Horaria: $typeDateTotal',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+            pw.SizedBox(height: 8),
+            pw.Align(
+              alignment: pw.Alignment.centerRight,
+              child: pw.Text(
+                'Total de Horas Trabalhadas: ${workedTotal}h',
                 style: pw.TextStyle(
                   fontSize: 18,
                   fontWeight: pw.FontWeight.bold,

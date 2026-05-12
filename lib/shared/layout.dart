@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../modules/company/company_controller.dart';
 import '../modules/company/company_provider.dart';
+import '../modules/auth/auth_controller.dart';
 
 class BaseLayout extends ConsumerWidget {
   final Widget child;
@@ -14,6 +15,8 @@ class BaseLayout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentCompany = ref.watch(currentCompanyProvider);
     final companies = ref.watch(companyProvider).value ?? [];
+    final currentUser = ref.watch(currentUserProvider);
+    final isAdmin = currentUser?.admin == 'S';
 
     return Scaffold(
       appBar: AppBar(
@@ -64,8 +67,14 @@ class BaseLayout extends ConsumerWidget {
                 ),
               ),
             _buildNavItem(context, Icons.dashboard, "Dashboard", "/dashboard"),
-            _buildNavItem(context, Icons.business, "Empresas", "/companies"),
-            _buildNavItem(context, Icons.people, "Funcionários", "/employees"),
+            if (isAdmin)
+              _buildNavItem(
+                context, Icons.business, "Empresas", "/companies",
+              ),
+            if (isAdmin)
+              _buildNavItem(
+                context, Icons.people, "Funcionários", "/employees",
+              ),
             _buildNavItem(context, Icons.schedule, "Horas", "/hours"),
             const Divider(),
             _buildNavItem(
@@ -81,14 +90,20 @@ class BaseLayout extends ConsumerWidget {
               "/reports/individual",
             ),
             const Divider(),
-            _buildNavItem(context, Icons.security, "Cargos/Papéis", "/roles"),
+            if (isAdmin)
+              _buildNavItem(
+                context, Icons.security, "Cargos/Papéis", "/roles",
+              ),
             _buildNavItem(
               context,
               Icons.date_range,
               "Tipos de Data",
               "/typedates",
             ),
-            _buildNavItem(context, Icons.person_outline, "Usuários", "/users"),
+            if (isAdmin)
+              _buildNavItem(
+                context, Icons.person_outline, "Usuários", "/users",
+              ),
             const Spacer(),
             const Divider(),
             ListTile(

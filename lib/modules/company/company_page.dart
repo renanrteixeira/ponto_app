@@ -4,6 +4,7 @@ import 'package:data_table_2/data_table_2.dart';
 import '../../core/error_helper.dart';
 import '../../shared/layout.dart';
 import '../../core/theme.dart';
+import '../auth/auth_controller.dart';
 import 'company_provider.dart';
 import 'company_model.dart';
 
@@ -12,6 +13,16 @@ class CompanyPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser?.admin != 'S') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Navigator.pushReplacementNamed(context, "/dashboard");
+        }
+      });
+      return const SizedBox.shrink();
+    }
+
     final state = ref.watch(companyProvider);
 
     return BaseLayout(
