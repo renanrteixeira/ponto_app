@@ -59,6 +59,7 @@ class UserPage extends ConsumerWidget {
                   return DataTable2(
                     columns: const [
                       DataColumn2(label: Text("Nome"), size: ColumnSize.L),
+                      DataColumn2(label: Text("Username"), size: ColumnSize.M),
                       DataColumn2(label: Text("Email"), size: ColumnSize.L),
                       DataColumn2(label: Text("Admin"), size: ColumnSize.S),
                       DataColumn2(label: Text("Status"), size: ColumnSize.S),
@@ -72,6 +73,7 @@ class UserPage extends ConsumerWidget {
                       return DataRow(
                         cells: [
                           DataCell(Text(user.name)),
+                          DataCell(Text(user.username)),
                           DataCell(Text(user.email)),
                           DataCell(Text(user.admin == 'S' ? "Sim" : "Não")),
                           DataCell(
