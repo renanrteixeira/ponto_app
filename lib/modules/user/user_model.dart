@@ -22,7 +22,7 @@ class User {
       id: json['id'],
       name: json['name'] ?? '',
       email: json['email'] ?? '',
-      username: json['username'] ?? json['email'] ?? '',
+      username: json['username'] ?? '',
       admin: _parseAdmin(json['admin']),
       status: json['status']?.toString() ?? 'A',
     );
