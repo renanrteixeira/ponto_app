@@ -17,6 +17,7 @@ import 'modules/reports/individual_report_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
+  debugPrint("BACKEND_URL: ${dotenv.env['BACKEND_URL']}");
   runApp(const ProviderScope(child: MyApp()));
 }
 

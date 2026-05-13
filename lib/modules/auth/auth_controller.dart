@@ -1,8 +1,13 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../user/user_model.dart';
 
-final apiProvider = Provider((ref) => ApiClient());
+final apiProvider = Provider((ref) {
+  final baseUrl =
+      dotenv.env['BACKEND_URL'] ?? "http://localhost:8181/ponto/api/";
+  return ApiClient(baseUrl: baseUrl);
+});
 
 final authProvider = StateNotifierProvider<AuthController, String?>(
   (ref) => AuthController(ref),

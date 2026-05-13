@@ -1,12 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ApiClient {
-  final Dio dio = Dio(
-    BaseOptions(
-      baseUrl: dotenv.env['BACKEND_URL'] ?? "http://localhost:8182/ponto/api/",
-    ),
-  );
+  final Dio dio;
+
+  ApiClient({required String baseUrl})
+      : dio = Dio(BaseOptions(baseUrl: baseUrl));
 
   void setAuth(String token, {String? companyId}) {
     dio.options.headers["Authorization"] = "Bearer $token";
